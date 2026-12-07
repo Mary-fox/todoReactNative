@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import TaskItem from "../components/TaskItem";
 import { useTaskStore } from "../storage/taskStore";
 import { useAppNavigation } from "../navigation/useAppNavigation";
+import { useCategoryStore } from "../storage/categoryStore";
 
 function HomeScreen() {
   const navigation = useAppNavigation();
@@ -14,8 +15,16 @@ function HomeScreen() {
   const remove = useTaskStore((s) => s.remove);
   const toggle = useTaskStore((s) => s.toggle);
 
+  const categories = useCategoryStore((s) => s.categories);
+  const loadCategories = useCategoryStore((s) => s.load);
+
+  const onEdit = (id: string) => {
+    navigation.navigate("AddTask", { taskId: id });
+  };
+
   useEffect(() => {
     load();
+    loadCategories();
   }, []);
 
   return (
@@ -36,7 +45,12 @@ function HomeScreen() {
           </View>
         }
         renderItem={({ item }) => (
-          <TaskItem task={item} onDelete={remove} onToggle={toggle} />
+          <TaskItem
+            task={item}
+            onDelete={remove}
+            onToggle={toggle}
+            onEdit={onEdit}
+          />
         )}
       />
 
